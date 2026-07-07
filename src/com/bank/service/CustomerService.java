@@ -173,6 +173,83 @@ public class CustomerService {
         
     }
 
+
+    public int getbalance(int id)
+    {
+        String userid = String.valueOf(id);
+        try{
+            FileReader read = new FileReader("../../../Data/Account/Account.txt");
+
+            Scanner in = new Scanner(read);
+
+            while(in.hasNextLine())
+            {
+                String[] s = in.nextLine().split(" ");
+                if(s[0].equals(userid))
+                {   
+                    in.close();
+                    read.close();
+                    return Integer.parseInt(s[1]);
+                }
+            }
+
+            in.close();
+            read.close();
+            return -1; // account not found
+
+        }catch(Exception e)
+        {
+            System.out.println(e);
+            System.out.println("Error in cheking the balance");
+            return -1; // error occurred
+        }
+        
+    }
+
+    public boolean AmountTransferred(int accountnum,int amt)
+    {
+        String accountnumber = String.valueOf(accountnum);
+
+        try{
+
+            FileReader ReadUser = new FileReader("../../../Data/UserCredential.txt");
+
+            CustomerService obj = new CustomerService();
+            Scanner inputUser = new Scanner(ReadUser);
+            
+            int receiverid = -1;
+
+            while(inputUser.hasNextLine())
+            {
+                String[] s = inputUser.nextLine().split(" ");
+                if(s.length>1 && s[2].equals(accountnumber))
+                {
+                    receiverid = Integer.parseInt(s[0]);
+                    break;
+                }
+            }
+
+            if(receiverid==-1)
+            {
+                System.out.println("There is no such Account Holder");
+                inputUser.close();
+                return false;
+            }
+
+
+            inputUser.close();
+            obj.deposit(receiverid, amt);
+            System.out.println("\nTRANSACTION SUCCESSULLY COMPLETED\n");
+            return true; 
+
+        }catch(Exception e)
+        {
+            System.out.println(e);
+            System.out.println("Error in Amount Transaction");
+            return false;
+        }
+    }
+    
     public void deposit(int id,int amt)
     {
         String userid = String.valueOf(id);
@@ -265,7 +342,7 @@ public class CustomerService {
     StandardCopyOption.REPLACE_EXISTING
 );
 
-            if(f==1) System.out.println("\nWithdrawn\n");
+            if(f==1) System.out.println("\nWithdrawn "+amt+"\n");
             else System.out.println("\nThe account not found\n");
 
         }catch(Exception e)

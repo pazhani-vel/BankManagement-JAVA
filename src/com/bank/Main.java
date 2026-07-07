@@ -94,6 +94,20 @@ public class Main {
     
     static void customerMenu(Scanner sc, CustomerService cs, int id, int pin) {
 
+        String[] user = cs.getuserdata(id);
+
+        System.out.println("\n-------------ACCOUNT DETAILS--------------");
+        if (user != null && user[0] != null) {
+                System.out.println("ID: " + user[0]);
+                System.out.println("Name: " + user[1]);
+                System.out.println("Account Number: " + user[2]);
+                System.out.println("Type: " + user[3]+"\n");
+                System.out.println("\n-----------------------------------------");
+            } 
+        else{
+                System.out.println("Account details not found");
+            }
+
         while (true) {
 
             System.out.println("\n=============== CUSTOMER MENU ==============");
@@ -102,7 +116,8 @@ public class Main {
             System.out.println("3. Withdraw");
             System.out.println("4. Delete Account");
             System.out.println("5. Account Details");
-            System.out.println("6. Logout");
+            System.out.println("6. Amount Transaction");
+            System.out.println("7. Logout");
             System.out.print("Enter Choice : ");
 
             int ch = sc.nextInt();
@@ -120,6 +135,7 @@ public class Main {
                     int dep = sc.nextInt();
 
                     cs.deposit(id, dep);
+                    cs.checkbalance(id);
 
                     break;
 
@@ -129,13 +145,13 @@ public class Main {
                     int with = sc.nextInt();
 
                     cs.withdraw(id, with);
+                    cs.checkbalance(id);
 
                     break;
 
                 case 4:
 
                     cs.deleteaccount(id);
-
                     return;
 
                 case 5:
@@ -152,8 +168,38 @@ public class Main {
                             System.out.println("Account details not found");
                         }
                     break;
-                    
+                
                 case 6:
+                    int AvailBalance = cs.getbalance(id);
+                    int amt,accountno;
+                    System.out.print("Enter Amount : ");
+                    amt = sc.nextInt();
+
+                    System.out.print("Enter Account Number : ");
+                    accountno = sc.nextInt();
+
+                    if(amt>AvailBalance){
+                        System.out.println("\nInsufficient Balance you have only " + AvailBalance + " in your account");
+                    }
+                    else if(amt>0 && amt<=AvailBalance){
+                        cs.withdraw(id, amt);
+                        boolean check = cs.AmountTransferred(accountno, amt);
+
+                        if(check)
+                        {
+                            cs.Transaction(id,"AmountTranaction");
+                        }else{
+                            cs.deposit(id, amt);
+                        }
+                        
+                    }
+                    else
+                    {
+                        System.out.println("\nEnter a valid amount");
+                    }
+                    break;
+
+                case 7:
                     System.out.println("\nThe user "+id+" logged out");
                     cs.Transaction(id,"logout");
                     return;
